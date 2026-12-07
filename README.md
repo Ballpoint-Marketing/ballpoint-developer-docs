@@ -2,7 +2,7 @@
 
 Send printed direct mail from your own backend: quote, create an order with your artwork, upload the mailing list, follow production and USPS delivery, and receive signed status notifications.
 
-Accounts and API keys are set up by Ballpoint. There is no self-service signup; contact your Ballpoint representative to get a staging account.
+Accounts and API keys for printed mail are set up by Ballpoint; contact your Ballpoint representative to get a staging account. To send Greeting Letters only, you can create a key yourself: see [Self-service keys](docs/api-reference.md#self-service-keys-greeting-letters).
 
 ## Start here
 

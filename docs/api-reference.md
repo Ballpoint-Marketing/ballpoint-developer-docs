@@ -2,7 +2,7 @@
 
 Base URLs: `https://staging-api.ballpointmarketing.com` (staging, nothing is mailed) and `https://api.ballpointmarketing.com` (production). Prices in `tcents` use 10,000 units per US dollar.
 
-- [Authentication and access](#authentication-and-access)
+- [Authentication and access](#authentication-and-access) (and [self-service keys](#self-service-keys-greeting-letters))
 - [Quote](#quote)
 - [Create an order](#create-an-order)
 - [Upload recipients](#upload-recipients)
@@ -21,7 +21,7 @@ Every request sends your key in the `X-Partner-Key` header:
 X-Partner-Key: pk_test_REPLACE_ME
 ```
 
-Keys are issued by Ballpoint for one account and one environment. A staging key works only against the staging host and a production key only against the production host. The `pk_test_` / `pk_live_` prefix is a label: there is no test mode in production, and an order created with a production key is printed and mailed. Keep the key on your backend only; never put it in a browser or a mobile app.
+Keys are issued by Ballpoint (or, for Greeting Letters, [created by you](#self-service-keys-greeting-letters)) for one account and one environment. A staging key works only against the staging host and a production key only against the production host. The `pk_test_` / `pk_live_` prefix is a label: there is no test mode in production, and an order created with a production key is printed and mailed. Keep the key on your backend only; never put it in a browser or a mobile app.
 
 Each key carries the scopes for the operations it may call. Ballpoint issues one of two profiles:
 
@@ -31,6 +31,23 @@ Each key carries the scopes for the operations it may call. Ballpoint issues one
 | Print jobs | `read`, `print_jobs:write` | [Print jobs](#print-jobs), [Get an order](#get-an-order) |
 
 Any other route answers `403` with `detail.error.code: "INSUFFICIENT_SCOPE"` and `required_scope: null`, which means the route is not available to that key. See [Errors and limits](errors.md).
+
+### Self-service keys (Greeting Letters)
+
+To send Greeting Letters from your own system, create a key yourself at [api.ballpointmarketing.com/account/keys](https://api.ballpointmarketing.com/account/keys), also linked from "Get an API key" on Ballpoint Connect. No Ballpoint representative is needed.
+
+1. Enter your email and the 6-digit code we send you. A new email gets its own prepaid Ballpoint account; an email you already use with the Ballpoint Zapier app signs in to that same account and balance.
+2. A new account adds a US$10 first deposit by card. Each letter is paid from your balance, and when it runs low your card is charged at least US$10. Deposits are final and can't be refunded to your card; the balance can only be used for Ballpoint orders.
+3. Create a key and copy it. **It is shown only once**: Ballpoint keeps only a hash of it. If you lose it, revoke it and create a new one.
+
+A self-service key has the Orders profile scopes and the same rules as the Zapier app:
+
+- Greeting Letters only, with no artwork (`canvas_json`, `logo`, `template_id`), a message of up to 400 characters, and merge tags separated from the surrounding text by a space or punctuation (`Dear {{first_name}},`, not `Dear{{first_name}}`). Anything else returns `422 ZAPIER_ORDER_NOT_ALLOWED`.
+- Content that names the IRS is refused (`422 CONTENT_NOT_ALLOWED`).
+- A new account can order up to US$250 per UTC day during its first 30 days (`402 NEW_ACCOUNT_DAILY_LIMIT`).
+- Orders cannot be cancelled or rescheduled through the API.
+
+The same page lists your active keys (name, last 4 characters, when it was created and when it last placed an order) and revokes them; a revoked key stops working on its next request. You can keep up to 5 active keys. A Zapier connection appears in the list as "Zapier connection"; revoking another key never affects it. Keys created on `api.ballpointmarketing.com` are production keys: their orders are printed and mailed.
 
 ## Quote
 
@@ -367,4 +384,4 @@ With a `mail_date`, Ballpoint schedules production that many business days (Mond
 
 ## Not available through the API
 
-Listing orders, cancelling or rescheduling an order, changing recipients after the order is past `prep`, self-service webhook registration and key creation are not part of this API. Ask your Ballpoint contact for any of them.
+Listing orders, cancelling or rescheduling an order, changing recipients after the order is past `prep` and self-service webhook registration are not part of this API, and keys for printed mail are created by Ballpoint ([self-service keys](#self-service-keys-greeting-letters) are for Greeting Letters only). Ask your Ballpoint contact for any of them.

@@ -2,6 +2,10 @@
 
 Changes to the routes, fields and events documented in this repository.
 
+## Unreleased
+
+- [Self-service keys](docs/api-reference.md#self-service-keys-greeting-letters): create, see and revoke your own key at `/account/keys` to send Greeting Letters, with the same rules as the Ballpoint Zapier app. Keys for printed mail are still set up by Ballpoint.
+
 ## 2026-11-25
 
 - Letters can be quoted on `POST /v1/billing/orders/preview`; without `envelope_style` a letter is priced for the plain white envelope.
